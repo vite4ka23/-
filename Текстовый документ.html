@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор маржинальности</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 40px;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            max-width: 420px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .result {
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Калькулятор маржинальности</h2>
+
+    <input id="price" type="number" placeholder="Розничная цена">
+    <input id="cost" type="number" placeholder="Закупочная цена">
+    <input id="commission" type="number" placeholder="Комиссия, %">
+
+    <button onclick="calculate()">Посчитать</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+function calculate() {
+    let price = Number(document.getElementById("price").value);
+    let cost = Number(document.getElementById("cost").value);
+    let commissionPercent = Number(document.getElementById("commission").value);
+
+    if (price <= 0 || cost < 0 || commissionPercent < 0) {
+        document.getElementById("result").innerHTML =
+            "❌ Пожалуйста, введите корректные значения";
+        return;
+    }
+
+    let commission = commissionPercent / 100;
+
+    let expenses = price * commission;
+    let margin = (price - cost - expenses) / price;
+
+    let resultText = `
+        Расходы (комиссия): ${expenses.toFixed(2)}<br>
+        Маржинальность: ${(margin * 100).toFixed(2)}%
+    `;
+
+    if (margin < 0.22) {
+        let finalPrice = cost / (1 - commission - 0.22);
+        resultText += `<br><br><b>⚠️ Маржинальность ниже 22%</b>
+                       <br>Новая цена: ${finalPrice.toFixed(2)}`;
+    } else {
+        resultText += `<br><br><b>✅ Маржинальность ≥ 22%</b>`;
+    }
+
+    document.getElementById("result").innerHTML = resultText;
+}
+</script>
+
+</body>
+</html>
